@@ -1,0 +1,1 @@
+{ "version": "0.0.1", "configurations": [ { "name": "two-sides", "runtimeExecutable": "node", "runtimeArgs": ["tools/serve.mjs", "5178"], "port": 5178 } ] }

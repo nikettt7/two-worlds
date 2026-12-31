@@ -1,0 +1,11 @@
+<!DOCTYPE html><meta charset="utf-8"><title>music test</title><script type="importmap">{"imports":{"three":"../vendor/three.module.js"}}</script><script type="module">
+import { Music, TUNE } from '../src/audio/music.js'; import { CFG } from '../src/config.js'; window.CFG = CFG;
+// render the real scheduler offline and measure it
+window.renderMix = async (sec, st, startBar = 0, keep) => { const sr = 44100, ctx = new OfflineAudioContext(2, sr * sec, sr), m = new Music(ctx, ctx.destination); m.offline = true; if (window.bank) m.bank = window.bank; else { const t = performance.now(); await m.prepare(); window.prepMs = performance.now() - t; window.bank = m.bank; }
+  m.log = []; for (let i = 0; i < 200; i++) m.update(.05, st); const M = CFG.music, sh = st.share, d = 1 - sh; m.warmG.gain.cancelScheduledValues(0); for (const [p, v] of [[m.warmG.gain, M.warmTrim * Math.cos(d * Math.PI / 2)], [m.darkG.gain, M.darkTrim * Math.sin(d * Math.PI / 2)], [m.fightG.gain, st.fight ? 1 : 0]]) { p.cancelScheduledValues(0); p.value = v; }
+  m.only = window.only; m.step = startBar * 16; m.start(0); m.pump(sec); const b = await ctx.startRendering(); if (keep) window.last = b; const L = b.getChannelData(0), Rr = b.getChannelData(1); let e = 0, pk = 0; for (let i = 0; i < L.length; i++) { e += L[i] * L[i]; pk = Math.max(pk, Math.abs(L[i]), Math.abs(Rr[i])); }
+  // spectral centroid + low share by DFT on a few windows
+  const n = 4096; let num = 0, den = 0, lowE = 0; for (let w = 0; w < 6; w++) { const o = Math.floor((w + .5) / 6 * (L.length - n)); for (let k = 2; k < 900; k += 3) { let re = 0, im = 0; for (let i = 0; i < n; i += 1) { const h = .5 - .5 * Math.cos(6.283 * i / n), a = 6.283185 * k * i / n; re += L[o + i] * h * Math.cos(a); im += L[o + i] * h * Math.sin(a); } const p = re * re + im * im, f = k * sr / n; num += p * f; den += p; if (f < 200) lowE += p; } }
+  return { rms: +(20 * Math.log10(Math.sqrt(e / L.length))).toFixed(1), peak: +pk.toFixed(2), centroid: Math.round(num / den), low: +(lowE / den).toFixed(2), notes: m.log.length, log: m.log }; };
+window.ready = true;
+</script>

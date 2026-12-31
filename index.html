@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Two Sides</title>
+<meta name="claude:search" content="Two Sides is a 3D third-person browser game. You walk one man down an endless road split between a cosy storybook town and a crystal underworld, talk to neighbours, and cross over to fight the villains that gather while you look away. Hack and slash, walking sim, split-screen, with music that transforms as you cross. Needs a keyboard and sound.">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="stylesheet" href="./css/style.css">
+<script type="importmap">{"imports":{"three":"./vendor/three.module.js"}}</script>
+</head>
+<body>
+<canvas id="c" aria-label="Two Sides game view"></canvas>
+
+<div id="hud" hidden>
+  <div id="bars">
+    <div class="bar heart" role="meter" aria-label="Heart" aria-valuemin="0" aria-valuemax="100"><svg viewBox="0 0 32 30" id="hicon" aria-hidden="true"><path d="M16 28C6 20 1 15 1 9a8 8 0 0 1 15-4 8 8 0 0 1 15 4c0 6-5 11-15 19z"/><path class="lite" d="M7 9a4 4 0 0 1 4-4"/></svg><div class="track"><i id="hlag"></i><b id="hfill"></b></div></div>
+    <div class="bar peace" role="meter" aria-label="Peace of mind" aria-valuemin="0" aria-valuemax="100"><svg viewBox="0 0 32 30" aria-hidden="true"><path d="M4 19c4-9 8-9 12 0s8 9 12 0" fill="none" stroke-width="4.5" stroke-linecap="round"/><circle cx="16" cy="6" r="3.4"/></svg><div class="track"><b id="pfill"></b></div></div>
+  </div>
+  <div id="crowd" aria-live="polite"><span id="crowdn"></span><div id="pips"></div></div>
+  <div id="gear"></div>
+  <button id="cog" aria-label="Pause and sound settings"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h9M18 7h2M4 17h2M11 17h9"/><circle cx="15.5" cy="7" r="2.4"/><circle cx="8.5" cy="17" r="2.4"/></svg></button>
+  <div id="boss" hidden><span></span><div class="track"><b></b></div></div>
+  <div id="prompt" hidden></div>
+  <div id="hint" hidden></div>
+  <div id="toast" hidden></div>
+  <div id="whisper"></div>
+</div>
+
+<div id="talk" hidden role="dialog" aria-label="Conversation">
+  <div class="who"></div><p class="line"></p><ol class="choices"></ol><div class="more">E to continue</div>
+</div>
+
+<main id="title">
+  <svg id="logo" viewBox="-300 -6 640 112" role="img" aria-label="Two Sides">
+    <g class="two" transform="translate(-262 0)"><path d="M8 12h66M41 12v76"/><path d="M88 40l17 48 18-42 18 42 17-48"/><circle cx="204" cy="63" r="26"/></g>
+    <g class="sides" transform="translate(34 0)"><path d="M58 16 16 10 7 42l49 13-7 34L4 84"/><path d="M80 40l-2 50M81 12l0 6"/><path d="M150 4l-3 84-40-3-5-34 46-9"/><path d="M174 64l46-7-7-20-33 5-6 22 9 25 37-5"/><path d="M286 40l-37-3-5 22 37 8-5 21-37-3"/></g>
+  </svg>
+  <div class="start">
+    <p>One man, one road. Home is on the left. What he is avoiding waits on the right.</p>
+    <button id="play">Play</button>
+    <dl><div><dt>W</dt><dd>walk</dd></div><div><dt>A D</dt><dd>cross over</dd></div><div><dt>Space</dt><dd>attack</dd></div><div><dt>Shift</dt><dd>dodge</dd></div><div><dt>E</dt><dd>talk, sit</dd></div></dl>
+    <p class="touch">This game needs a keyboard.</p>
+  </div>
+</main>
+
+<div id="pause" hidden role="dialog" aria-label="Paused">
+  <div class="card"><h2>Paused</h2>
+    <label>Overall <input type="range" id="v-master" min="0" max="1" step=".01"></label>
+    <label>Music <input type="range" id="v-music" min="0" max="1" step=".01"></label>
+    <label>Effects <input type="range" id="v-effects" min="0" max="1" step=".01"></label>
+    <label>Voices <input type="range" id="v-voices" min="0" max="1" step=".01"></label>
+    <label class="check"><input type="checkbox" id="calm"> Less camera shake and flashing</label>
+    <div class="keys"><span>W walk</span><span>A D cross over</span><span>Space attack</span><span>Shift dodge</span><span>E talk or sit</span><span>Esc pause</span></div>
+    <button id="resume">Keep walking</button>
+  </div>
+</div>
+
+<div id="death" hidden role="dialog" aria-label="He fell"><h2>He couldn't carry it any further.</h2><p></p><button id="again">Get up</button></div>
+<pre id="debug" hidden></pre>
+<noscript>Two Sides needs JavaScript.</noscript>
+<script type="module" src="./src/main.js"></script>
+</body>
+</html>
